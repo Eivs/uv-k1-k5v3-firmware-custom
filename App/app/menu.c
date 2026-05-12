@@ -42,6 +42,10 @@
 #include "ui/menu.h"
 #include "ui/ui.h"
 
+#ifdef ENABLE_FEAT_F4HWN
+    #include "language.h"
+#endif
+
 
 uint8_t gUnlockAllTxConfCnt;
 
@@ -461,6 +465,10 @@ int MENU_GetLimits(uint8_t menu_id, int32_t *pMin, int32_t *pMax)
                 *pMax = 4;
                 break;
         #endif
+        case MENU_LANGUAGE:
+            //*pMin = 0;
+            *pMax = 1;
+            break;
 #endif
 
         case MENU_VOL: {
@@ -1030,6 +1038,10 @@ void MENU_AcceptSetting(void)
         case MENU_SET_TMR:
             gSetting_set_tmr = gSubMenuSelection;
             break;
+        case MENU_LANGUAGE:
+            gLanguage = gSubMenuSelection;
+            gEeprom.LANGUAGE = gSubMenuSelection;
+            break;
         case MENU_TX_LOCK:
             gTxVfo->TX_LOCK = gSubMenuSelection;
             gRequestSaveChannel       = 1;
@@ -1496,6 +1508,9 @@ void MENU_ShowCurrentSetting(void)
         #endif
         case MENU_SET_TMR:
             gSubMenuSelection = gSetting_set_tmr;
+            break;
+        case MENU_LANGUAGE:
+            gSubMenuSelection = gLanguage;
             break;
         case MENU_TX_LOCK:
             gSubMenuSelection = gTxVfo->TX_LOCK;

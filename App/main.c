@@ -38,6 +38,7 @@
         #include "app/spectrum.h"
     #endif
     #include "app/chFrScanner.h"
+    #include "language.h"
 #endif
 
 #include "app/app.h"
@@ -102,6 +103,7 @@ void Main(void)
     #ifdef ENABLE_FEAT_F4HWN
         gDW = gEeprom.DUAL_WATCH;
         gCB = gEeprom.CROSS_BAND_RX_TX;
+        gLanguage = gEeprom.LANGUAGE;
     #endif
 
     SETTINGS_WriteBuildOptions();

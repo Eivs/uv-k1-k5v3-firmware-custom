@@ -156,6 +156,7 @@ enum
     #ifdef ENABLE_FEAT_F4HWN_AUDIO
         MENU_SET_AUD,
     #endif
+    MENU_LANGUAGE,
 #endif
     MENU_BATCAL,  // battery voltage calibration
     MENU_F1SHRT,

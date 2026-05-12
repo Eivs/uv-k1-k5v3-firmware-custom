@@ -158,6 +158,118 @@ void UI_PrintStringSmallBold(const char *pString, uint8_t Start, uint8_t End, ui
     UI_PrintStringSmall(pString, Start, End, Line, char_width, font);
 }
 
+#ifdef ENABLE_FEAT_F4HWN
+#include "language.h"
+#include "font_cn.h"
+
+void UI_PrintStringCN(const char *pString, uint8_t Start, uint8_t End, uint8_t Line)
+{
+    if (pString == NULL || Line >= FRAME_LINES - 1)
+        return;
+
+    const uint8_t *s = (const uint8_t *)pString;
+    uint8_t x = Start;
+
+    while (*s && x < End)
+    {
+        if (*s < 0x80)
+        {
+            // ASCII: use existing big font (7x16)
+            if (*s > ' ' && *s < 127)
+            {
+                const unsigned int index = *s - ' ' - 1;
+                memcpy(gFrameBuffer[Line + 0] + x, &gFontBig[index][0], 7);
+                memcpy(gFrameBuffer[Line + 1] + x, &gFontBig[index][7], 7);
+            }
+            x += 8;
+            s++;
+        }
+        else
+        {
+            // Multi-byte UTF-8: decode and render Chinese glyph
+            uint8_t byte_len;
+            uint32_t codepoint = UTF8_Decode((const char *)s, &byte_len);
+            if (byte_len == 0 || codepoint == 0)
+            {
+                x += 8;
+                s += 1;
+                continue;
+            }
+
+            uint16_t glyph_off = CNFont_FindGlyph(codepoint);
+            if (glyph_off != 0xFFFF && x + CN_FONT_WIDTH <= LCD_WIDTH)
+            {
+                const uint8_t *glyph = &gCNGlyphData[glyph_off];
+                memcpy(gFrameBuffer[Line + 0] + x, glyph, CN_FONT_WIDTH);
+                memcpy(gFrameBuffer[Line + 1] + x, glyph + CN_FONT_WIDTH, CN_FONT_WIDTH);
+                x += CN_FONT_WIDTH + 1;
+            }
+            else
+            {
+                x += CN_FONT_WIDTH + 1;
+            }
+            s += byte_len;
+        }
+    }
+}
+
+void UI_PrintSmallCN(const char *pString, uint8_t Start, uint8_t End, uint8_t Line)
+{
+    if (pString == NULL)
+        return;
+
+    const uint8_t *s = (const uint8_t *)pString;
+    uint8_t x = Start;
+
+    while (*s && x < End)
+    {
+        if (*s < 0x80)
+        {
+            // ASCII: use small font
+            if (*s > ' ' && *s < 127)
+            {
+                const unsigned int index = *s - ' ' - 1;
+                const unsigned int char_width = ARRAY_SIZE(gFontSmall[0]);
+                memcpy(gFrameBuffer[Line] + x + 1, &gFontSmall[index][0], char_width);
+            }
+            x += 7;
+            s++;
+        }
+        else
+        {
+            // Chinese: render at 12x12 (compressed) into current line
+            uint8_t byte_len;
+            uint32_t codepoint = UTF8_Decode((const char *)s, &byte_len);
+            if (byte_len == 0 || codepoint == 0)
+            {
+                x += 8;
+                s += 1;
+                continue;
+            }
+
+            uint16_t glyph_off = CNFont_FindGlyph(codepoint);
+            if (glyph_off != 0xFFFF && x + 12 < LCD_WIDTH)
+            {
+                const uint8_t *glyph = &gCNGlyphData[glyph_off];
+                // Sample the 16x16 glyph into a single 8px-high line
+                // by taking the top 8 rows and compressing 16->12 columns
+                for (uint8_t col = 0; col < 12; col++)
+                {
+                    uint8_t src_col = (uint8_t)((uint16_t)col * 16 / 12);
+                    gFrameBuffer[Line][x + col + 1] = glyph[src_col];
+                }
+                x += 14;
+            }
+            else
+            {
+                x += 14;
+            }
+            s += byte_len;
+        }
+    }
+}
+#endif
+
 void UI_PrintStringSmallBufferNormal(const char *pString, uint8_t * buffer)
 {
     UI_PrintStringBuffer(pString, buffer, ARRAY_SIZE(gFontSmall[0]), (uint8_t *)gFontSmall);

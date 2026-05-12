@@ -296,7 +296,7 @@ typedef struct {
 
     uint8_t               field77_0x95;
     uint8_t               field78_0x96;
-    uint8_t               field79_0x97;
+    uint8_t               LANGUAGE;
 
     uint8_t               KEY_M_LONG_PRESS_ACTION;
     uint8_t               BACKLIGHT_MIN;

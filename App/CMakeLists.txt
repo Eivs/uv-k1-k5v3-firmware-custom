@@ -180,8 +180,11 @@ enable_feature(ENABLE_EXTRA_UART_CMD)
 
 # ---- F4HWN MODS ----
 
-enable_feature(ENABLE_FEAT_F4HWN)
-enable_feature(ENABLE_FEAT_F4HWN_GAME 
+enable_feature(ENABLE_FEAT_F4HWN
+    language.c
+    font_cn.c
+)
+enable_feature(ENABLE_FEAT_F4HWN_GAME
     app/breakout.c
 )
 enable_feature(ENABLE_FEAT_F4HWN_SCREENSHOT 
